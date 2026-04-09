@@ -1,0 +1,14 @@
+/* ============================================
+   CAMPUS CONNECT — SCREENS CSS
+   Page-specific styles for web browser layout
+   ============================================ */
+
+/* All screen-specific overrides now handled inline
+   or via the design system in main.css.
+   This file kept for any future page-specific additions. */
+
+/* Ensure auth pages use full height */
+.auth-page-wrapper {
+  min-height: 100vh;
+  width: 100%;
+}
