@@ -12,7 +12,7 @@ export default function SignUp() {
   const [params] = useSearchParams();
   const role = params.get('role') || 'student';
   const info = ROLE_INFO[role];
-  const [form, setForm] = useState({ name:'', email:'', password:'', registerNumber:'', agreeTerms: false });
+  const [form, setForm] = useState({ name:'', email:'', password:'', rollNo:'', agreeTerms: false });
   const [error, setError] = useState('');
   const { register, loading } = useAuth();
   const navigate = useNavigate();
@@ -69,7 +69,7 @@ export default function SignUp() {
             {[
               { key:'name', label:'Full Name', type:'text', placeholder:'Enter your full name' },
               { key:'email', label:'Email Address', type:'email', placeholder:'your@campus.edu' },
-              { key:'registerNumber', label:'Register Number', type:'text', placeholder:'CS2024001' },
+              { key:'rollNo', label:'Register / Roll Number', type:'text', placeholder:'CS2024001' },
               { key:'password', label:'Password', type:'password', placeholder:'Create a strong password' },
             ].map(f => (
               <div key={f.key} style={{ marginBottom:16 }}>

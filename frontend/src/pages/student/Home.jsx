@@ -6,20 +6,20 @@ import api from '../../api/axios';
 export default function StudentHome() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [data, setData] = useState(null);
-  const [assignments, setAssignments] = useState([]);
+  const [dashboard, setDashboard] = useState(null);
+  const [announcements, setAnnouncements] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchAll = async () => {
       try {
-        const [profileRes, assignRes] = await Promise.all([
-          api.get('/students/profile'),
-          api.get('/students/assignments'),
+        const [dashRes, annRes] = await Promise.all([
+          api.get('/students/dashboard'),
+          api.get('/students/announcements'),
         ]);
-        setData(profileRes.data);
-        setAssignments(assignRes.data.slice(0, 5));
-      } catch(e) { console.error(e); }
+        setDashboard(dashRes.data);
+        setAnnouncements(annRes.data.slice(0, 3));
+      } catch (e) { console.error(e); }
       finally { setLoading(false); }
     };
     fetchAll();
@@ -30,11 +30,16 @@ export default function StudentHome() {
   const emoji = hour < 12 ? '🌅' : hour < 17 ? '☀️' : '🌙';
   const name = user?.name || 'Student';
 
+  const overallAttendance = dashboard?.overallAttendance;
+  const subjects = dashboard?.subjects || [];
+  const assignments = (dashboard?.assignments || []).filter(a => a.status === 'pending').slice(0, 5);
+  const pendingCount = assignments.length;
+
   const stats = [
-    { icon: '📊', label: 'Attendance', value: data ? `${data.attendance || 84}%` : '—', sub: 'Excellent standing', color: '#EEF2FF', iconBg: '#2D5BFF' },
-    { icon: '📝', label: 'Pending Tasks', value: data?.pendingAssignments ?? assignments.length ?? '—', sub: 'Due this week', color: '#FEF3C7', iconBg: '#F59E0B' },
-    { icon: '🎓', label: 'CGPA', value: data?.cgpa ? data.cgpa.toFixed(1) : '3.8', sub: 'Current semester', color: '#DCFCE7', iconBg: '#22C55E' },
-    { icon: '📚', label: 'Courses', value: data?.totalCourses || 6, sub: 'Enrolled subjects', color: '#EDE9FE', iconBg: '#8B5CF6' },
+    { icon: '📊', label: 'Attendance', value: overallAttendance != null ? `${overallAttendance}%` : '—', sub: 'Overall this semester', color: '#EEF2FF', iconBg: '#2D5BFF' },
+    { icon: '📝', label: 'Pending Tasks', value: pendingCount ?? '—', sub: 'Due this week', color: '#FEF3C7', iconBg: '#F59E0B' },
+    { icon: '🎓', label: 'CGPA', value: dashboard?.student?.gpa ? Number(dashboard.student.gpa).toFixed(1) : (user?.gpa || '—'), sub: 'Current semester', color: '#DCFCE7', iconBg: '#22C55E' },
+    { icon: '📚', label: 'Courses', value: subjects.length || '—', sub: 'Enrolled subjects', color: '#EDE9FE', iconBg: '#8B5CF6' },
   ];
 
   const quickAccess = [
@@ -44,9 +49,16 @@ export default function StudentHome() {
     { icon: '📢', label: 'Announcements', path: '/student/announcements', bg: '#EDE9FE' },
   ];
 
+  const alertTypeMap = {
+    exam:     { bg: '#FEE2E2', color: '#DC2626', icon: '📝' },
+    event:    { bg: '#EDE9FE', color: '#6D28D9', icon: '🎉' },
+    academic: { bg: '#DBEAFE', color: '#1D4ED8', icon: '📚' },
+    general:  { bg: '#FEF3C7', color: '#D97706', icon: '📢' },
+  };
+
   if (loading) return (
-    <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:400 }}>
-      <div style={{ fontSize:14, color:'var(--text-muted)' }}>Loading dashboard...</div>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 400 }}>
+      <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>Loading dashboard...</div>
     </div>
   );
 
@@ -58,7 +70,9 @@ export default function StudentHome() {
           <div>
             <div className="hero-greeting">{greeting} {emoji}</div>
             <div className="hero-name">{name.split(' ')[0]}!</div>
-            <div className="hero-sub">{user?.registerNumber} · {data?.department?.name || 'Computer Science'}</div>
+            <div className="hero-sub">
+              {user?.rollNo || dashboard?.student?.rollNo || '—'} · {dashboard?.student?.dept || user?.dept || 'Campus Connect'}
+            </div>
           </div>
           <div className="hero-avatar" style={{ background: 'rgba(255,255,255,0.2)' }}>
             {user?.avatar || name[0]}
@@ -75,65 +89,64 @@ export default function StudentHome() {
             </div>
             <div className="stat-card-value">{s.value}</div>
             <div className="stat-card-label">{s.label}</div>
-            <div style={{ fontSize:12, color:'var(--text-muted)', marginTop:4 }}>{s.sub}</div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>{s.sub}</div>
           </div>
         ))}
       </div>
 
-      {/* Quick Access + Alert */}
+      {/* Quick Access + Alerts */}
       <div className="two-col-grid">
         {/* Quick Access */}
         <div className="card">
           <div className="card-title">Quick Access</div>
-          <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             {quickAccess.map(q => (
               <div
                 key={q.label}
                 onClick={() => navigate(q.path)}
                 style={{
-                  background: q.bg,
-                  borderRadius: 12, padding:'18px 14px',
-                  cursor:'pointer', textAlign:'center',
-                  transition:'all 0.2s',
+                  background: q.bg, borderRadius: 12, padding: '18px 14px',
+                  cursor: 'pointer', textAlign: 'center', transition: 'all 0.2s',
                 }}
                 onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-2px)'}
                 onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}
               >
-                <div style={{ fontSize:28, marginBottom:8 }}>{q.icon}</div>
-                <div style={{ fontSize:13, fontWeight:600, color:'var(--text-primary)' }}>{q.label}</div>
+                <div style={{ fontSize: 28, marginBottom: 8 }}>{q.icon}</div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>{q.label}</div>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Alerts */}
+        {/* Announcements / Alerts */}
         <div className="card">
-          <div className="card-title">Important Alerts</div>
-          <div className="alert-banner alert-warning">
-            <span style={{ fontSize:20 }}>📝</span>
-            <div>
-              <div className="alert-text">Mid-Semester Exams: Apr 15–22</div>
-              <div className="alert-sub">Timetable available on portal</div>
-            </div>
+          <div className="card-title">
+            Important Alerts
+            <button className="card-action" onClick={() => navigate('/student/announcements')}>View all →</button>
           </div>
-          <div className="alert-banner alert-danger">
-            <span style={{ fontSize:20 }}>⚠️</span>
-            <div>
-              <div className="alert-text" style={{ color:'var(--warning)' }}>Algorithms Final Exam</div>
-              <div className="alert-sub">Scheduled for Friday · 9:00 AM</div>
+          {announcements.length === 0 ? (
+            <div className="empty-state">
+              <div className="empty-state-icon">📭</div>
+              <div className="empty-state-text">No announcements</div>
+              <div className="empty-state-sub">Check back later</div>
             </div>
-          </div>
-          <div className="alert-banner alert-amber">
-            <span style={{ fontSize:20 }}>🏆</span>
-            <div>
-              <div className="alert-text">Project Deadline Tonight</div>
-              <div className="alert-sub">Submit AI Ethics paper by midnight</div>
-            </div>
-          </div>
+          ) : announcements.map((a, i) => {
+            const cat = alertTypeMap[a.category?.toLowerCase()] || alertTypeMap.general;
+            return (
+              <div key={a._id || i} className="alert-banner" style={{ background: cat.bg, marginBottom: 10, borderRadius: 10, padding: '12px 14px', display: 'flex', gap: 12, alignItems: 'flex-start', cursor: 'pointer' }}
+                onClick={() => navigate('/student/announcements')}>
+                <span style={{ fontSize: 20 }}>{cat.icon}</span>
+                <div>
+                  <div className="alert-text" style={{ color: cat.color }}>{a.title}</div>
+                  <div className="alert-sub">{a.message?.slice(0, 60)}{a.message?.length > 60 ? '...' : ''}</div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 
-      {/* Assignments + Today's Schedule */}
+      {/* Upcoming Deadlines + Today's Subjects */}
       <div className="left-heavy-grid">
         {/* Upcoming Deadlines */}
         <div className="card">
@@ -151,18 +164,18 @@ export default function StudentHome() {
             assignments.map((a, i) => (
               <div key={a._id || i} className="list-item">
                 <div className="list-item-icon" style={{ background: 'var(--primary-light)' }}>
-                  <span style={{ fontSize:18 }}>📝</span>
+                  <span style={{ fontSize: 18 }}>📝</span>
                 </div>
                 <div className="list-item-content">
                   <div className="list-item-title">{a.title}</div>
-                  <div className="list-item-sub">{a.course?.name || a.subject}</div>
+                  <div className="list-item-sub">{a.subject} · {a.subjectCode}</div>
                 </div>
                 <div className="list-item-right">
-                  <span className={`badge ${a.priority === 'high' ? 'badge-warning' : a.priority === 'medium' ? 'badge-amber' : 'badge-success'}`}>
-                    {a.priority || 'normal'}
+                  <span className={`badge ${a.priority === 'urgent' || a.priority === 'high' ? 'badge-warning' : 'badge-amber'}`}>
+                    {a.priority || 'medium'}
                   </span>
-                  <span style={{ fontSize:11, color:'var(--text-muted)' }}>
-                    {a.dueDate ? new Date(a.dueDate).toLocaleDateString() : 'Soon'}
+                  <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                    {a.daysLeft != null ? (a.daysLeft === 0 ? 'Due today' : `${a.daysLeft}d left`) : a.deadline || 'Soon'}
                   </span>
                 </div>
               </div>
@@ -170,30 +183,35 @@ export default function StudentHome() {
           )}
         </div>
 
-        {/* Today's schedule */}
+        {/* Enrolled Subjects */}
         <div className="card">
-          <div className="card-title">Today's Schedule</div>
-
-          {[
-            { time:'09:00', end:'10:30', subject:'Data Structures Lecture', room:'Hall B2', faculty:'Prof. Smith', color:'#2D5BFF' },
-            { time:'11:00', end:'12:30', subject:'Database Management', room:'Lab 203', faculty:'Prof. Rao', color:'#22C55E' },
-            { time:'14:00', end:'15:30', subject:'Algorithm Design', room:'Hall A1', faculty:'Prof. Kumar', color:'#8B5CF6' },
-          ].map((cls, i) => (
-            <div key={i} className="class-schedule-item">
-              <div className="schedule-time">
-                <div className="schedule-time-start">{cls.time}</div>
-                <div className="schedule-time-end">{cls.end}</div>
-              </div>
-              <div className="schedule-line">
-                <div className="schedule-dot" style={{ borderColor: cls.color }} />
-                {i < 2 && <div className="schedule-connector" />}
-              </div>
-              <div style={{ flex: 1 }}>
-                <div className="schedule-class-name">{cls.subject}</div>
-                <div className="schedule-class-room">📍 {cls.room} · {cls.faculty}</div>
-              </div>
+          <div className="card-title">My Subjects</div>
+          {subjects.length === 0 ? (
+            <div className="empty-state">
+              <div className="empty-state-icon">📚</div>
+              <div className="empty-state-text">No subjects enrolled</div>
+              <div className="empty-state-sub">Contact your admin</div>
             </div>
-          ))}
+          ) : (
+            subjects.slice(0, 4).map((s, i) => {
+              const colors = ['#2D5BFF', '#22C55E', '#8B5CF6', '#F59E0B', '#EF4444', '#06B6D4'];
+              const col = s.color || colors[i % colors.length];
+              return (
+                <div key={s._id || i} className="class-schedule-item">
+                  <div className="schedule-line">
+                    <div className="schedule-dot" style={{ borderColor: col }} />
+                    {i < subjects.length - 1 && <div className="schedule-connector" />}
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <div className="schedule-class-name">{s.name}</div>
+                    <div className="schedule-class-room">
+                      {s.code} · Attendance: <span style={{ fontWeight: 700, color: s.attendance >= 75 ? '#16A34A' : '#DC2626' }}>{s.attendance}%</span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
         </div>
       </div>
     </div>

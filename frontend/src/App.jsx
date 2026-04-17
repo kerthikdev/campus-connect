@@ -28,6 +28,9 @@ import FacultyProfile from './pages/faculty/Profile';
 import AdminDashboard from './pages/admin/Dashboard';
 import AdminDepartments from './pages/admin/Departments';
 import AdminFacultyPulse from './pages/admin/FacultyPulse';
+import AdminFacultyManage from './pages/admin/FacultyManage';
+import AdminStudents from './pages/admin/Students';
+import AdminCourses from './pages/admin/Courses';
 import AdminAttendance from './pages/admin/Attendance';
 import AdminReports from './pages/admin/Reports';
 import AdminSettings from './pages/admin/Settings';
@@ -81,6 +84,9 @@ function AppShell() {
 
         {/* Admin */}
         <Route path="/admin" element={<ProtectedRoute allowedRole="admin"><AdminDashboard /></ProtectedRoute>} />
+        <Route path="/admin/students" element={<ProtectedRoute allowedRole="admin"><AdminStudents /></ProtectedRoute>} />
+        <Route path="/admin/faculty-manage" element={<ProtectedRoute allowedRole="admin"><AdminFacultyManage /></ProtectedRoute>} />
+        <Route path="/admin/courses" element={<ProtectedRoute allowedRole="admin"><AdminCourses /></ProtectedRoute>} />
         <Route path="/admin/departments" element={<ProtectedRoute allowedRole="admin"><AdminDepartments /></ProtectedRoute>} />
         <Route path="/admin/faculty-pulse" element={<ProtectedRoute allowedRole="admin"><AdminFacultyPulse /></ProtectedRoute>} />
         <Route path="/admin/attendance" element={<ProtectedRoute allowedRole="admin"><AdminAttendance /></ProtectedRoute>} />

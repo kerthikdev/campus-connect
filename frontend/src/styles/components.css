@@ -4,39 +4,8 @@
    ============================================ */
 
 /* ---- BUTTONS ---- */
-.btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  padding: 14px 20px;
-  border-radius: var(--radius-xl);
-  font-size: 15px;
-  font-weight: 600;
-  font-family: 'Inter', sans-serif;
-  cursor: pointer;
-  border: none;
-  transition: all var(--transition-normal);
-  -webkit-tap-highlight-color: transparent;
-}
-
-.btn:active { transform: scale(0.97); }
-
-.btn-primary {
-  background: linear-gradient(135deg, var(--primary) 0%, #4F75FF 100%);
-  color: white;
-  box-shadow: 0 4px 16px rgba(45,91,255,0.35);
-}
-
-.btn-primary:hover { box-shadow: 0 6px 20px rgba(45,91,255,0.45); }
-
-.btn-secondary {
-  background: var(--primary-light);
-  color: var(--primary);
-  border: 1.5px solid var(--border);
-}
-
+/* NOTE: main.css has the authoritative .btn definition for web layout.
+   These are kept for any component-level overrides only. */
 .btn-outline {
   background: transparent;
   color: var(--primary);
@@ -44,31 +13,6 @@
 }
 
 .btn-outline:hover { background: var(--primary-light); }
-
-.btn-danger {
-  background: var(--warning-light);
-  color: var(--warning);
-  border: 1.5px solid rgba(239,68,68,0.2);
-}
-
-.btn-success {
-  background: linear-gradient(135deg, #16A34A 0%, #22C55E 100%);
-  color: white;
-  box-shadow: 0 4px 12px rgba(34,197,94,0.3);
-}
-
-.btn-sm {
-  padding: 8px 14px;
-  font-size: 13px;
-  border-radius: var(--radius-md);
-}
-
-.btn-icon {
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border-radius: var(--radius-full);
-}
 
 /* ---- FORM ELEMENTS ---- */
 .form-group {

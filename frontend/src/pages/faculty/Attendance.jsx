@@ -68,6 +68,29 @@ export default function FacultyAttendance() {
 
   if (loading) return <div style={{ display:'flex', justifyContent:'center', alignItems:'center', height:400, color:'var(--text-muted)' }}>Loading...</div>;
 
+  if (courses.length === 0) {
+    return (
+      <div className="screen">
+        <div className="card" style={{ textAlign: 'center', padding: '60px 40px' }}>
+          <div style={{ fontSize: 56, marginBottom: 16 }}>📋</div>
+          <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 8 }}>
+            No Courses Assigned
+          </div>
+          <div style={{ fontSize: 14, color: 'var(--text-secondary)', marginBottom: 24, maxWidth: 400, margin: '0 auto 24px' }}>
+            You can only mark attendance for courses you teach. Ask your administrator to assign you to a course.
+          </div>
+          <div className="alert-banner alert-primary" style={{ maxWidth: 440, margin: '0 auto', textAlign: 'left' }}>
+            <span style={{ fontSize: 20 }}>💡</span>
+            <div>
+              <div className="alert-text">Ask your admin:</div>
+              <div className="alert-sub">Admin → Departments / Courses → Assign Faculty → Select your name</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="screen">
       {/* Top controls */}

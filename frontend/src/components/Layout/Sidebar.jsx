@@ -19,8 +19,11 @@ const NAV_CONFIG = {
   ],
   admin: [
     { icon: '🏠', label: 'Dashboard', path: '/admin' },
+    { icon: '👩‍🎓', label: 'Manage Students', path: '/admin/students' },
+    { icon: '👨‍🏫', label: 'Manage Faculty', path: '/admin/faculty-manage' },
+    { icon: '📚', label: 'Courses', path: '/admin/courses' },
     { icon: '🏛️', label: 'Departments', path: '/admin/departments' },
-    { icon: '👨‍🏫', label: 'Faculty Pulse', path: '/admin/faculty-pulse' },
+    { icon: '📡', label: 'Faculty Pulse', path: '/admin/faculty-pulse' },
     { icon: '📊', label: 'Attendance', path: '/admin/attendance' },
     { icon: '📈', label: 'Reports', path: '/admin/reports' },
     { icon: '⚙️', label: 'Settings', path: '/admin/settings' },

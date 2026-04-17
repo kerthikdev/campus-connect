@@ -40,7 +40,7 @@ export default function StudentAnnouncements() {
                 key={a._id || i}
                 onClick={() => setSelected(selected?._id === a._id ? null : a)}
                 style={{
-                  padding:'14px 0', borderBottom:'1px solid var(--border-light)',
+                  borderBottom:'1px solid var(--border-light)',
                   cursor:'pointer', transition:'all 0.15s',
                   background: selected?._id === a._id ? 'var(--primary-light)' : 'transparent',
                   padding:'14px 12px', borderRadius:10, marginBottom:4,
